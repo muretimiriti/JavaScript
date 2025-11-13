@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product Order Form</title>
+    <link rel="stylesheet" href="main.css">
+</head>
+<body>
+    <div class="container">
+        <form>
+            <p>
+                Please select a product
+            </p>
+            <div>
+                <select id="product" required="">
+                    <option hidden="" value="0">
+                        Please select
+                    </option>
+                    <option value="500">
+                        Original blend 200g 500yen
+                    </option>
+                    <option value="900">
+                        Original blend 500g 900yen
+                    </option>
+                    <option value="700">
+                        Special Blend 200g 700yen
+                    </option>
+                    <option value="1200">
+                        Special Blend 500g 1200yen
+                    </option>
+                </select>
+                <p>
+                    Please select quantity
+                </p>
+                <input id="number" max="5" min="1" required="" type="number"/>
+            </div>
+            <br/>
+            <input class="btn" onclick="add()" type="button" value="add to"/>
+            <input class="btn" onclick="calc()" type="button" value="total amount"/>
+        </form>
+        
+        <div id="totalDisplay" class="total-display" style="display: none;">
+            <h2>Order Summary</h2>
+            <div id="productsList"></div>
+            <div class="summary">
+                <p><strong>Subtotal: <span id="subtotal">0</span> yen</strong></p>
+                <p><strong>Shipping: <span id="shipping">0</span> yen</strong></p>
+                <p class="total-amount"><strong>Total: <span id="total">0</span> yen</strong></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal for pop-up -->
+    <div id="popupModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h3>Product Added</h3>
+            <div id="popupContent"></div>
+            <button class="btn" onclick="closePopup()">OK</button>
+        </div>
+    </div>
+
+    <script>
+        // Array to store added products
+        let products = [];
+
+        // Product names mapping
+        const productNames = {
+            '500': 'Original blend 200g',
+            '900': 'Original blend 500g',
+            '700': 'Special Blend 200g',
+            '1200': 'Special Blend 500g'
+        };
+
+        function add() {
+            const productSelect = document.getElementById('product');
+            const quantityInput = document.getElementById('number');
+            
+            const productValue = productSelect.value;
+            const quantity = parseInt(quantityInput.value);
+            
+            if (productValue === '0' || !quantity || quantity < 1) {
+                alert('Please select a product and enter a valid quantity');
+                return;
+            }
+            
+            const productName = productSelect.options[productSelect.selectedIndex].text;
+            const amount = parseInt(productValue);
+            
+            // Add product to array
+            products.push({
+                name: productName,
+                amount: amount,
+                quantity: quantity
+            });
+            
+            // Show pop-up
+            showPopup(productName, amount, quantity);
+            
+            // Reset form
+            productSelect.value = '0';
+            quantityInput.value = '';
+        }
+
+        function showPopup(productName, amount, quantity) {
+            const modal = document.getElementById('popupModal');
+            const popupContent = document.getElementById('popupContent');
+            
+            popupContent.innerHTML = `
+                <p><strong>Product Name:</strong> ${productName}</p>
+                <p><strong>Amount:</strong> ${amount} yen</p>
+                <p><strong>Quantity:</strong> ${quantity}</p>
+            `;
+            
+            modal.style.display = 'block';
+        }
+
+        function closePopup() {
+            const modal = document.getElementById('popupModal');
+            modal.style.display = 'none';
+        }
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const modal = document.getElementById('popupModal');
+            if (event.target == modal) {
+                modal.style.display = 'none';
+            }
+        }
+
+        function calc() {
+            if (products.length === 0) {
+                alert('Please add at least one product first');
+                return;
+            }
+            
+            const productsList = document.getElementById('productsList');
+            const subtotalElement = document.getElementById('subtotal');
+            const shippingElement = document.getElementById('shipping');
+            const totalElement = document.getElementById('total');
+            const totalDisplay = document.getElementById('totalDisplay');
+            
+            // Calculate subtotal
+            let subtotal = 0;
+            let productsHtml = '<div class="products-list">';
+            
+            products.forEach((product, index) => {
+                const productSubtotal = product.amount * product.quantity;
+                subtotal += productSubtotal;
+                
+                productsHtml += `
+                    <div class="product-item">
+                        <p><strong>Product ${index + 1}:</strong></p>
+                        <p>Product Name: ${product.name}</p>
+                        <p>Amount: ${product.amount} yen</p>
+                        <p>Quantity: ${product.quantity}</p>
+                        <p>Subtotal: ${productSubtotal} yen</p>
+                    </div>
+                `;
+            });
+            
+            productsHtml += '</div>';
+            productsList.innerHTML = productsHtml;
+            
+            // Calculate shipping cost
+            let shipping = 0;
+            if (subtotal < 2000) {
+                shipping = 500;
+            } else if (subtotal >= 2000 && subtotal < 3000) {
+                shipping = 250;
+            } else {
+                shipping = 0;
+            }
+            
+            // Calculate total
+            const total = subtotal + shipping;
+            
+            // Update display
+            subtotalElement.textContent = subtotal;
+            shippingElement.textContent = shipping;
+            totalElement.textContent = total;
+            
+            // Show total display
+            totalDisplay.style.display = 'block';
+        }
+    </script>
+</body>
+</html>
